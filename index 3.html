@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ALPHA</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:sans-serif;
+}
+
+body{
+background:#050505;
+color:white;
+padding:20px;
+}
+
+h1{
+text-align:center;
+font-size:70px;
+color:#ffd700;
+margin-bottom:10px;
+text-shadow:0 0 20px #ffd700;
+}
+
+.subtitle{
+text-align:center;
+color:#ccc;
+margin-bottom:30px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:#111;
+padding:25px;
+border-radius:20px;
+border:1px solid #ffd700;
+}
+
+select,button{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+border-radius:10px;
+font-size:17px;
+}
+
+select{
+background:#222;
+color:white;
+}
+
+button{
+background:#ffd700;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+.question{
+background:#1a1a1a;
+padding:20px;
+margin-top:20px;
+border-radius:15px;
+border-right:5px solid #ffd700;
+}
+
+.option{
+background:#222;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.option:hover{
+background:#333;
+}
+
+.correct{
+background:green !important;
+}
+
+.wrong{
+background:crimson !important;
+}
+
+.result{
+margin-top:25px;
+padding:20px;
+border-radius:15px;
+background:#222;
+font-size:20px;
+text-align:center;
+}
+
+.ai{
+margin-top:15px;
+color:#ffd700;
+line-height:2;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>ALPHA</h1>
+
+<p class="subtitle">
+منصة السادس الإعدادي الذكية
+</p>
+
+<div class="container">
+
+<select id="subject">
+
+<option>اختر المادة</option>
+
+<option value="math">
+الرياضيات
+</option>
+
+<option value="physics">
+الفيزياء
+</option>
+
+</select>
+
+<select id="chapter">
+
+<option>اختر الفصل</option>
+
+</select>
+
+<select id="difficulty">
+
+<option>اختر الصعوبة</option>
+
+<option>
+أسئلة سهلة / مكررة
+</option>
+
+<option>
+أسئلة وزارية / متوسطة
+</option>
+
+<option>
+أسئلة صعبة
+</option>
+
+</select>
+
+<button onclick="startExam()">
+
+بدء الاختبار
+
+</button>
+
+<div id="exam"></div>
+
+</div>
+
+<script>
+
+const chapters = {
+
+math:[
+"الفصل الأول",
+"الفصل الثاني",
+"الفصل الثالث",
+"الفصل الرابع",
+"الفصل الخامس",
+"الفصل السادس"
+],
+
+physics:[
+"الفصل الأول",
+"الفصل الثاني",
+"الفصل الثالث",
+"الفصل الرابع",
+"الفصل الخامس",
+"الفصل السادس",
+"الفصل السابع",
+"الفصل الثامن",
+"الفصل التاسع"
+]
+
+};
+
+const questions = {
+
+math:[
+
+{
+q:"إذا كانت مشتقة الدالة x² فما الناتج؟",
+options:["2x","x","x²","1"],
+answer:"2x"
+},
+
+{
+q:"ما قيمة جا 90 ؟",
+options:["1","0","2","-1"],
+answer:"1"
+},
+
+{
+q:"حل المعادلة x+5=10",
+options:["3","5","10","15"],
+answer:"5"
+}
+
+],
+
+physics:[
+
+{
+q:"ما وحدة قياس القوة؟",
+options:["واط","نيوتن","أمبير","فولت"],
+answer:"نيوتن"
+},
+
+{
+q:"قانون أوم هو:",
+options:[
+V=IR,
+F=ma,
+P=mv,
+E=mc²
+],
+answer:"V=IR"
+},
+
+{
+q:"ما وحدة قياس التيار؟",
+options:[
+أمبير,
+فولت,
+واط,
+جول
+],
+answer:"أمبير"
+}
+
+]
+
+};
+
+const subjectSelect =
+document.getElementById("subject");
+
+const chapterSelect =
+document.getElementById("chapter");
+
+subjectSelect.addEventListener("change",()=>{
+
+chapterSelect.innerHTML =
+"<option>اختر الفصل</option>";
+
+const selected =
+subjectSelect.value;
+
+chapters[selected].forEach(ch=>{
+
+chapterSelect.innerHTML +=
+`<option>${ch}</option>`;
+
+});
+
+});
+
+function shuffle(array){
+
+return array.sort(
+()=>Math.random()-0.5
+);
+
+}
+
+function startExam(){
+
+const subject =
+subjectSelect.value;
+
+const examDiv =
+document.getElementById("exam");
+
+if(!questions[subject]){
+
+examDiv.innerHTML =
+"اختر المادة";
+
+return;
+
+}
+
+const examQuestions =
+shuffle([...questions[subject]]).slice(0,3);
+
+let html = "";
+
+examQuestions.forEach((item,index)=>{
+
+html += `
+
+<div class="question">
+
+<h3>
+${index+1} - ${item.q}
+</h3>
+
+${item.options.map(opt=>`
+
+<div class="option"
+
+onclick="checkAnswer(
+this,
+'${opt}',
+'${item.answer}'
+)">
+
+${opt}
+
+</div>
+
+`).join("")}
+
+</div>
+
+`;
+
+});
+
+html += `
+
+<button onclick="finishExam()">
+
+إنهاء الاختبار
+
+</button>
+
+<div id="result"></div>
+
+`;
+
+examDiv.innerHTML = html;
+
+}
+
+let score = 0;
+
+function checkAnswer(element,selected,correct){
+
+const siblings =
+element.parentElement
+.querySelectorAll(".option");
+
+siblings.forEach(el=>{
+
+el.style.pointerEvents="none";
+
+if(el.innerText===correct){
+
+el.classList.add("correct");
+
+}
+
+});
+
+if(selected===correct){
+
+score++;
+
+}
+
+else{
+
+element.classList.add("wrong");
+
+}
+
+}
+
+function finishExam(){
+
+const result =
+document.getElementById("result");
+
+let message = "";
+
+if(score===3){
+
+message =
+"🔥 وحش! درجتك كاملة";
+
+}
+
+else if(score===2){
+
+message =
+"⚡ ممتاز بس تحتاج تركيز أكثر";
+
+}
+
+else{
+
+message =
+"📚 راجع أكثر وارجع حاول";
+
+}
+
+result.innerHTML = `
+
+<div class="result">
+
+درجتك:
+${score} / 3
+
+<div class="ai">
+
+🤖 تحليل الذكاء الاصطناعي:
+
+${message}
+
+<br><br>
+
+كل مرة تعيد الاختبار
+راح تتغير الأسئلة تلقائياً.
+
+</div>
+
+</div>
+
+`;
+
+score = 0;
+
+}
+
+</script>
+
+</body>
+
+</html>
